@@ -8,13 +8,28 @@
       margin: 0;
       height: 100%;
       overflow: hidden;
-      background: #f6f4ee;
+      background: #1b2636;
     }
     body {
+      color: #e8edf5;
       font-family: "Segoe UI", sans-serif;
     }
     .injectionDiv, .blocklySvg {
+      background: #1b2636;
       touch-action: none;
+    }
+    .blocklyMainBackground {
+      stroke: none;
+    }
+    /* Sprites are dark gray; invert and raise opacity so zoom and trash stay visible. */
+    .blocklyZoom>image, .blocklyZoom>svg>image,
+    .blocklyTrash image {
+      filter: invert(1) brightness(1.25);
+      opacity: 0.75;
+    }
+    .blocklyZoom>image:hover, .blocklyZoom>svg>image:hover,
+    .blocklyTrash image:hover {
+      opacity: 0.95;
     }
   </style>
   <script>
@@ -35,6 +50,7 @@
   <script src="blocks_compressed.js"></script>
   <script src="msg/en.js"></script>
   <script src="envelope.js"></script>
+  <script src="rocket_theme.js"></script>
   <script src="rocket_blocks.js"></script>
 </head>
 <body>

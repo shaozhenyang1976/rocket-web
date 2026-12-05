@@ -359,6 +359,7 @@
     defineBlocks();
     workspace = Blockly.inject("blocklyDiv", {
       renderer: "zelos",
+      theme: Blockly.Themes.RocketDark,
       toolbox: document.getElementById("toolbox"),
       trashcan: true,
       media: "media/",
