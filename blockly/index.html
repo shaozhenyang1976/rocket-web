@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Rocket program</title>
+  <style>
+    html, body, #blocklyDiv {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #f6f4ee;
+    }
+    body {
+      font-family: "Segoe UI", sans-serif;
+    }
+    .injectionDiv, .blocklySvg {
+      touch-action: none;
+    }
+  </style>
+  <script>
+    window.rocketInbox = window.rocketInbox || [];
+    window.rocketPush = function (detail) {
+      if (window.rocketTake) {
+        window.rocketTake(detail);
+        return;
+      }
+      window.rocketInbox.push(detail);
+    };
+    document.addEventListener("message", function (event) {
+      var detail = event.detail != null ? event.detail : event.data;
+      window.rocketPush(detail);
+    });
+  </script>
+  <script src="blockly_compressed.js"></script>
+  <script src="blocks_compressed.js"></script>
+  <script src="msg/en.js"></script>
+  <script src="envelope.js"></script>
+  <script src="rocket_blocks.js"></script>
+</head>
+<body>
+  <xml id="toolbox" style="display:none">
+    <block type="rocket_throttle"></block>
+    <block type="rocket_wait"></block>
+    <block type="rocket_wait_until"></block>
+    <block type="rocket_stage"></block>
+    <block type="rocket_chute"></block>
+    <block type="rocket_if"></block>
+  </xml>
+  <div id="blocklyDiv"></div>
+</body>
+</html>
