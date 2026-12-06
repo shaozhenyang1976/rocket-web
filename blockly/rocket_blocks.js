@@ -93,7 +93,7 @@
         this.setPreviousStatement(true);
         this.setNextStatement(true);
         this.setColour(20);
-        this.setTooltip("Proportional gimbal gain. The sim uses radians. 0.40 with damping is the calm hold.");
+        this.setTooltip("Proportional gimbal gain. The sim uses radians.");
       },
     };
     Blockly.Blocks["rocket_kd"] = {
