@@ -8,18 +8,33 @@
     altitude: ["barometric altitude (m)", "altitude"],
     vertical_speed: ["vertical speed (m/s)", "vertical_speed"],
     fuel_percent: ["fuel (%)", "fuel_percent"],
+    theta_rad: ["pitch angle (rad)", "theta_rad"],
+    omega_rad: ["pitch rate (rad/s)", "omega_rad"],
   };
   var activeSensors = [
     SENSOR_LABELS.altitude,
     SENSOR_LABELS.vertical_speed,
     SENSOR_LABELS.fuel_percent,
   ];
+  var activeReporters = [
+    ["altitude (m)", "altitude"],
+    ["vertical speed (m/s)", "vertical_speed"],
+    ["fuel (%)", "fuel_percent"],
+  ];
+  var conditionDefault = null;
 
   function sensorMenu() {
     if (!activeSensors.length) {
       return [SENSOR_LABELS.fuel_percent];
     }
     return activeSensors;
+  }
+
+  function reporterMenu() {
+    if (!activeReporters.length) {
+      return [["altitude (m)", "altitude"]];
+    }
+    return activeReporters;
   }
   var COMPARISONS = [
     [">=", ">="],
@@ -123,64 +138,194 @@
         this.setTooltip("Run one of the two stacks from the reading right now. Altitude is the barometric altimeter, not GPS.");
       },
     };
-  }
-
-  function conditionFields(block) {
-    var sensor = block.getFieldValue("SENSOR");
-    var value = Number(block.getFieldValue("VAL"));
-    if (sensor === "fuel_percent") {
-      sensor = "fuel_fraction";
-      value = value / 100;
-    }
-    return {
-      sensor: sensor,
-      cmp: block.getFieldValue("CMP"),
-      value: value,
+    Blockly.Blocks["rocket_when_launched"] = {
+      init: function () {
+        this.appendDummyInput().appendField("when launched");
+        this.appendStatementInput("DO").appendField("do");
+        this.setColour(48);
+        this.setTooltip("Run this stack once when the flight starts. Blocks that are not attached to a hat do not run.");
+      },
+    };
+    Blockly.Blocks["rocket_every_tick"] = {
+      init: function () {
+        this.appendDummyInput().appendField("every tick");
+        this.appendStatementInput("DO").appendField("do");
+        this.setColour(48);
+        this.setTooltip("Run this stack 10 times a second and hold the command between ticks. Physics still steps 50 times a second. Only a hat runs.");
+      },
+    };
+    Blockly.Blocks["rocket_repeat"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("repeat")
+          .appendField(new Blockly.FieldNumber(2, 0, 30, 1), "COUNT")
+          .appendField("times");
+        this.appendStatementInput("DO").appendField("do");
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(120);
+        this.setTooltip("Run the stack this many times. A wait inside it lets the rocket keep flying.");
+      },
+    };
+    Blockly.Blocks["rocket_repeat_until"] = {
+      init: function () {
+        this.appendDummyInput()
+          .appendField("repeat until")
+          .appendField(new Blockly.FieldDropdown(sensorMenu), "SENSOR")
+          .appendField(new Blockly.FieldDropdown(COMPARISONS), "CMP")
+          .appendField(new Blockly.FieldNumber(0, -10000, 10000, 0.1), "VAL");
+        this.appendStatementInput("DO").appendField("do");
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(120);
+        this.setTooltip("Run the stack until the reading matches, checking before each pass.");
+      },
+    };
+    Blockly.Blocks["rocket_set_var"] = {
+      init: function () {
+        this.appendValueInput("VALUE")
+          .setCheck("Number")
+          .appendField("set")
+          .appendField(new Blockly.FieldTextInput("value"), "NAME")
+          .appendField("to");
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(330);
+        this.setTooltip("Store a number under this name. Later blocks can read it.");
+      },
+    };
+    Blockly.Blocks["rocket_var"] = {
+      init: function () {
+        this.appendDummyInput().appendField(new Blockly.FieldTextInput("value"), "NAME");
+        this.setOutput(true, "Number");
+        this.setColour(330);
+        this.setTooltip("The number stored under this name. A new name reads as 0.");
+      },
+    };
+    Blockly.Blocks["rocket_number"] = {
+      init: function () {
+        this.appendDummyInput().appendField(new Blockly.FieldNumber(0, -10000, 10000, 0.01), "NUM");
+        this.setOutput(true, "Number");
+        this.setColour(230);
+        this.setTooltip("A number.");
+      },
+    };
+    Blockly.Blocks["rocket_math"] = {
+      init: function () {
+        this.appendValueInput("A").setCheck("Number");
+        this.appendDummyInput().appendField(new Blockly.FieldDropdown([
+          ["+", "add"],
+          ["-", "sub"],
+          ["*", "mul"],
+          ["/", "div"],
+        ]), "OP");
+        this.appendValueInput("B").setCheck("Number");
+        this.setInputsInline(true);
+        this.setOutput(true, "Number");
+        this.setColour(230);
+        this.setTooltip("Add, subtract, multiply, or divide two numbers.");
+      },
+    };
+    Blockly.Blocks["rocket_compare"] = {
+      init: function () {
+        this.appendValueInput("A").setCheck("Number");
+        this.appendDummyInput().appendField(new Blockly.FieldDropdown(COMPARISONS), "CMP");
+        this.appendValueInput("B").setCheck("Number");
+        this.setInputsInline(true);
+        this.setOutput(true, "Number");
+        this.setColour(120);
+        this.setTooltip("1 when the comparison is true, and 0 when it is not.");
+      },
+    };
+    Blockly.Blocks["rocket_neg"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("negative");
+        this.setOutput(true, "Number");
+        this.setColour(230);
+        this.setTooltip("The same number with the opposite sign.");
+      },
+    };
+    Blockly.Blocks["rocket_clip"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("clip");
+        this.appendValueInput("LOW").setCheck("Number").appendField("between");
+        this.appendValueInput("HIGH").setCheck("Number").appendField("and");
+        this.setInputsInline(true);
+        this.setOutput(true, "Number");
+        this.setColour(230);
+        this.setTooltip("Keep a number between the two ends.");
+      },
+    };
+    Blockly.Blocks["rocket_to_deg"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("degrees from radians");
+        this.setOutput(true, "Number");
+        this.setColour(230);
+        this.setTooltip("Turn a radian angle or rate into degrees. The gimbal law uses radians. The picture uses degrees.");
+      },
+    };
+    Blockly.Blocks["rocket_sensor"] = {
+      init: function () {
+        this.appendDummyInput().appendField(new Blockly.FieldDropdown(reporterMenu), "SENSOR");
+        this.setOutput(true, "Number");
+        this.setColour(190);
+        this.setTooltip("A live reading. Pitch angle and pitch rate are in radians.");
+      },
+    };
+    Blockly.Blocks["rocket_throttle_to"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("set throttle to");
+        this.appendDummyInput().appendField("%");
+        this.setInputsInline(true);
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(40);
+        this.setTooltip("Set the live engine from a number of percent. 0 is off and 100 is full.");
+      },
+    };
+    Blockly.Blocks["rocket_gimbal"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("set gimbal");
+        this.appendDummyInput().appendField("°");
+        this.setInputsInline(true);
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(20);
+        this.setTooltip("Aim the engine in degrees. The game stop holds it inside ±5°. This uses your own law, so the Kp and Kd blocks no longer steer.");
+      },
     };
   }
 
-  function compileBlock(block) {
-    if (!block) {
-      return [];
-    }
-    var ops = [];
-    if (block.type === "rocket_throttle") {
-      ops.push({ op: "set_throttle", value: Number(block.getFieldValue("PCT")) / 100 });
-    } else if (block.type === "rocket_wait") {
-      ops.push({ op: "wait", seconds: Number(block.getFieldValue("SEC")) });
-    } else if (block.type === "rocket_wait_until") {
-      var wait = conditionFields(block);
-      wait.op = "wait_until";
-      ops.push(wait);
-    } else if (block.type === "rocket_kp") {
-      ops.push({ op: "set_kp", value: Number(block.getFieldValue("GAIN")) });
-    } else if (block.type === "rocket_kd") {
-      ops.push({ op: "set_kd", value: Number(block.getFieldValue("GAIN")) });
-    } else if (block.type === "rocket_stage") {
-      ops.push({ op: "stage" });
-    } else if (block.type === "rocket_chute") {
-      ops.push({ op: "deploy_parachute" });
-    } else if (block.type === "rocket_if") {
-      var choice = conditionFields(block);
-      choice.op = "if";
-      choice.then = compileChain(block.getInputTargetBlock("THEN"));
-      choice.else = compileChain(block.getInputTargetBlock("ELSE"));
-      ops.push(choice);
-    }
-    return ops.concat(compileBlock(block.getNextBlock()));
-  }
-
-  function compileChain(block) {
-    return compileBlock(block);
-  }
-
   function compileWorkspace() {
-    var tops = workspace.getTopBlocks(true);
-    var ops = [];
-    tops.forEach(function (block) {
-      ops = ops.concat(compileBlock(block));
-    });
-    return ops;
+    if (typeof RocketCompile === "undefined") {
+      return { ops: [], tick_ops: [] };
+    }
+    return RocketCompile.compileTops(workspace.getTopBlocks(true));
+  }
+
+  function xmlEscape(text) {
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  function shadowNumber(name, value) {
+    return '<value name="' + name + '"><shadow type="rocket_number"><field name="NUM">' + value + "</field></shadow></value>";
+  }
+
+  function toolboxBlock(type) {
+    var inner = "";
+    if ((type === "rocket_wait_until" || type === "rocket_if" || type === "rocket_repeat_until") && conditionDefault && conditionDefault.sensor) {
+      inner += '<field name="SENSOR">' + xmlEscape(conditionDefault.sensor) + "</field>";
+      inner += '<field name="CMP">' + xmlEscape(conditionDefault.cmp || "<=") + "</field>";
+      inner += '<field name="VAL">' + xmlEscape(conditionDefault.value) + "</field>";
+    }
+    if (type === "rocket_math" || type === "rocket_compare") {
+      inner += shadowNumber("A", "0") + shadowNumber("B", "0");
+    } else if (type === "rocket_neg" || type === "rocket_to_deg" || type === "rocket_gimbal" || type === "rocket_throttle_to" || type === "rocket_set_var") {
+      inner += shadowNumber("VALUE", "0");
+    } else if (type === "rocket_clip") {
+      inner += shadowNumber("VALUE", "0") + shadowNumber("LOW", "0") + shadowNumber("HIGH", "0");
+    }
+    return '<block type="' + type + '">' + inner + "</block>";
   }
 
   function loadXml(text) {
@@ -198,8 +343,12 @@
     var top = Infinity;
     var right = -Infinity;
     var bottom = -Infinity;
-    var current = block;
-    while (current) {
+    var seen = [];
+    function visit(current) {
+      if (!current || seen.indexOf(current) !== -1) {
+        return;
+      }
+      seen.push(current);
       var rect = current.getSvgRoot().getBoundingClientRect();
       if (rect.width || rect.height) {
         left = Math.min(left, rect.left);
@@ -207,8 +356,13 @@
         right = Math.max(right, rect.right);
         bottom = Math.max(bottom, rect.bottom);
       }
-      current = current.getNextBlock();
+      var inputs = current.inputList || [];
+      for (var i = 0; i < inputs.length; i++) {
+        visit(current.getInputTargetBlock(inputs[i].name));
+      }
+      visit(current.getNextBlock());
     }
+    visit(block);
     if (!isFinite(left)) {
       return null;
     }
@@ -308,10 +462,14 @@
           activeSensors = nextSensors;
         }
       }
+      if (payload.reporters && payload.reporters.length) {
+        activeReporters = payload.reporters;
+      }
+      conditionDefault = payload.condition_default || null;
       if (workspace && payload.blocks && payload.blocks.length) {
         var toolboxText = "<xml>";
         payload.blocks.forEach(function (type) {
-          toolboxText += '<block type="' + type + '"></block>';
+          toolboxText += toolboxBlock(type);
         });
         toolboxText += "</xml>";
         workspace.updateToolbox(Blockly.utils.xml.textToDom(toolboxText));
@@ -321,9 +479,11 @@
     }
     if (message.kind === "request_program") {
       var requestId = (message.payload && message.payload.request_id) || message.id;
+      var compiled = compileWorkspace();
       sendQueued("program", {
         request_id: requestId,
-        ops: compileWorkspace(),
+        ops: compiled.ops,
+        tick_ops: compiled.tick_ops,
         xml: Blockly.Xml.domToText(Blockly.Xml.workspaceToDom(workspace)),
       });
     }
