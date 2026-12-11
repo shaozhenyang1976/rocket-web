@@ -16,6 +16,7 @@
     baro_reading: ["barometer reading (m)", "baro_reading"],
     gps_altitude: ["GPS altitude (m)", "gps_altitude"],
     gps_x: ["GPS horizontal position (m)", "gps_x"],
+    gyro_reading: ["gyroscope rate (°/s)", "gyro_reading"],
   };
   var activeSensors = [
     SENSOR_LABELS.altitude,
