@@ -10,6 +10,12 @@
     fuel_percent: ["fuel (%)", "fuel_percent"],
     theta_rad: ["pitch angle (rad)", "theta_rad"],
     omega_rad: ["pitch rate (rad/s)", "omega_rad"],
+    x_m: ["horizontal position x (m)", "x_m"],
+    vx_mps: ["horizontal velocity vx (m/s)", "vx_mps"],
+    accel_reading: ["accelerometer reading (m/s²)", "accel_reading"],
+    baro_reading: ["barometer reading (m)", "baro_reading"],
+    gps_altitude: ["GPS altitude (m)", "gps_altitude"],
+    gps_x: ["GPS horizontal position (m)", "gps_x"],
   };
   var activeSensors = [
     SENSOR_LABELS.altitude,
@@ -381,6 +387,17 @@
         this.setTooltip("Aim the engine in degrees. The game stop holds it inside ±5°. This uses your own law, so the Kp and Kd blocks no longer steer.");
       },
     };
+    Blockly.Blocks["rocket_target_pitch"] = {
+      init: function () {
+        this.appendValueInput("VALUE").setCheck("Number").appendField("set target pitch");
+        this.appendDummyInput().appendField("deg");
+        this.setInputsInline(true);
+        this.setPreviousStatement(true);
+        this.setNextStatement(true);
+        this.setColour(rocketColour(20));
+        this.setTooltip("Set the pitch the Kp/Kd inner loop tracks, in degrees. Keeps Kp and Kd running. Unlike set gimbal, this does not take over the nozzle by hand.");
+      },
+    };
   }
 
   function compileWorkspace() {
@@ -407,7 +424,7 @@
     }
     if (type === "rocket_math" || type === "rocket_compare") {
       inner += shadowNumber("A", "0") + shadowNumber("B", "0");
-    } else if (type === "rocket_neg" || type === "rocket_to_deg" || type === "rocket_gimbal" || type === "rocket_throttle_to" || type === "rocket_set_var") {
+    } else if (type === "rocket_neg" || type === "rocket_to_deg" || type === "rocket_gimbal" || type === "rocket_target_pitch" || type === "rocket_throttle_to" || type === "rocket_set_var") {
       inner += shadowNumber("VALUE", "0");
     } else if (type === "rocket_clip") {
       inner += shadowNumber("VALUE", "0") + shadowNumber("LOW", "0") + shadowNumber("HIGH", "0");

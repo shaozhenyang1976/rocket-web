@@ -149,6 +149,8 @@
       ops.push({ op: "set_kd", value: num(field(block, "GAIN")) });
     } else if (block.type === "rocket_gimbal") {
       ops.push({ op: "set_gimbal_deg", value: compileValue(inputBlock(block, "VALUE")) });
+    } else if (block.type === "rocket_target_pitch") {
+      ops.push({ op: "set_target_pitch_deg", value: compileValue(inputBlock(block, "VALUE")) });
     } else if (block.type === "rocket_stage") {
       ops.push({ op: "stage" });
     } else if (block.type === "rocket_chute") {
